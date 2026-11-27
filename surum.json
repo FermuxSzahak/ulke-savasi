@@ -1,8 +1,9 @@
 {
- "surum": 101,
+ "surum": 102,
  "dosya": "ulke-savasi.html",
  "boyut": 3789136,
  "notlar": [
-  "Telefonda geri tuşu: çıkmadan önce onay soruyor"
+  "Güncelleme çıkınca sol üstte kırmızı noktalı çark ve indirme ekranı",
+  "Geri tuşu uyarısı uygulamaya basar basmaz çalışıyor"
  ]
 }
