@@ -1,8 +1,10 @@
 {
- "surum": 103,
+ "surum": 104,
  "dosya": "ulke-savasi.html",
  "boyut": 3789136,
  "notlar": [
-  "Güncelleme sistemi test sürümü (başka değişiklik yok)"
+  "Maaşlar: asgari ücret ve emekli maaşı ayarı (sürükle + yaz, faydalar/eksiler canlı)",
+  "Ülke yok etme ses efekti (Dota 2 tarzı seri anonsu, varsayılan kapalı)",
+  "Uzun oyunda donmaya karşı ses sistemi hafifletildi"
  ]
 }
