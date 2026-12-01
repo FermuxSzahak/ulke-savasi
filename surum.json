@@ -1,9 +1,8 @@
 {
- "surum": 109,
+ "surum": 110,
  "dosya": "ulke-savasi.html",
  "boyut": 3789136,
  "notlar": [
-  "Gemi rotası: Antalya'dan çıkan gemi Karadeniz'deki ülkelere Çanakkale → Marmara → İstanbul Boğazı yolundan kendisi gider",
-  "Gidecek yer yoksa gemi \"Gidecek yeri yok!\" der (hedefe deniz yolu yoksa ya da oto saldırıda savaşılan ülke yoksa)"
+  "Test güncellemesi: oyunda değişiklik yok, arka plan bildirimi (dınnn) denemesi"
  ]
 }
