@@ -1,0 +1,52 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.ulkesavasi.oyun'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.ulkesavasi.oyun'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        ulke {
+            storeFile file('ulke.keystore')
+            storePassword 'ulkesavasi'
+            keyAlias 'ulke'
+            keyPassword 'ulkesavasi'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.ulke
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+    sourceSets {
+        main.assets.srcDir(layout.buildDirectory.dir('generated/ulkeAssets'))
+    }
+    androidResources { noCompress 'html' }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.work:work-runtime:2.9.1'
+}
+
+// Oyun dosyası (kök dizindeki ulke-savasi.html + surum.json) APK'nın içine konur
+tasks.register('copyGame', Copy) {
+    from(rootProject.file('../ulke-savasi.html'))
+    from(rootProject.file('../surum.json'))
+    into(layout.buildDirectory.dir('generated/ulkeAssets'))
+}
+tasks.named('preBuild') { dependsOn 'copyGame' }
