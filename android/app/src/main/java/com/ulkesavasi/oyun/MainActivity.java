@@ -107,7 +107,37 @@ public class MainActivity extends Activity {
         Constraints c = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();
         PeriodicWorkRequest w = new PeriodicWorkRequest.Builder(UpdateWorker.class, 15, TimeUnit.MINUTES).setConstraints(c).build();
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("ulkeGuncelleme", ExistingPeriodicWorkPolicy.KEEP, w);
+        startListener();
+        getWindow().getDecorView().postDelayed(new Runnable() { public void run() { askBattery(); } }, 5000);
         immersive();
+    }
+
+    private void startListener() {
+        try {
+            Intent s = new Intent(this, UpdateService.class);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
+        } catch (Exception e) { /* izin yoksa WorkManager yedeği çalışır */ }
+    }
+
+    /** Anında bildirim için pil kısıtlamasını kaldırmayı bir kez ister. */
+    private void askBattery() {
+        try {
+            if (Build.VERSION.SDK_INT < 23 || isFinishing()) return;
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm.isIgnoringBatteryOptimizations(getPackageName()) || Upd.sp(this).getBoolean("batAsked", false)) return;
+            Upd.sp(this).edit().putBoolean("batAsked", true).apply();
+            new AlertDialog.Builder(this)
+                    .setTitle("Anında güncelleme bildirimi")
+                    .setMessage("Telefon uyurken bile güncellemeyi hemen almak için pil kısıtlamasını kaldır. Sonraki ekranda \"İzin ver\"e bas.")
+                    .setPositiveButton("Tamam", (d, i) -> {
+                        try {
+                            startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                    android.net.Uri.parse("package:" + getPackageName())));
+                        } catch (Exception e) { }
+                    })
+                    .setNegativeButton("Şimdi değil", null)
+                    .show();
+        } catch (Exception e) { }
     }
 
     private void immersive() {

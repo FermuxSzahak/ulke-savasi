@@ -11,11 +11,13 @@ import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -107,5 +109,32 @@ final class Upd {
         try {
             ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(1109, b.build());
         } catch (SecurityException e) { /* bildirim izni yok */ }
+    }
+
+    /** Yeni sürüm varsa indirir, bildirim atar. Yeni sürüm bulunup indirildiyse true döner. */
+    static synchronized boolean check(Context c) {
+        try {
+            long t = System.currentTimeMillis();
+            JSONObject o = new JSONObject(new String(get(BASE + "surum.json?t=" + t), "UTF-8"));
+            int rv = o.optInt("surum", 0);
+            if (rv <= activeVer(c)) return false;
+            byte[] b = get(BASE + "ulke-savasi.html?t=" + t);
+            String head = new String(b, 0, Math.min(b.length, 8000), "UTF-8");
+            if (b.length < 1000000 || !head.contains("name=\"ulke-surum\" content=\"" + rv + "\"")) return false;
+            File tmp = new File(c.getFilesDir(), "ulke.tmp"), f = dl(c);
+            try (FileOutputStream os = new FileOutputStream(tmp)) { os.write(b); }
+            if (f.exists()) f.delete();
+            if (!tmp.renameTo(f)) return false;
+            sp(c).edit().putInt("ver", rv).apply();
+            if (sp(c).getInt("notified", 0) < rv) {
+                sp(c).edit().putInt("notified", rv).apply();
+                JSONArray n = o.optJSONArray("notlar");
+                notifyUpdate(c, rv, n != null && n.length() > 0 ? n.optString(0, "") : "");
+                MainActivity.updateReady(rv);
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
