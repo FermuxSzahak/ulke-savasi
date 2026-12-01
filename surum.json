@@ -1,10 +1,10 @@
 {
- "surum": 107,
+ "surum": 108,
  "dosya": "ulke-savasi.html",
  "boyut": 3789136,
  "notlar": [
-  "Savaş Gemisi: kıyıdan topla bombalar, limanda asker yüklenir, düşman kıyısına çıkarma yapılır; düşman kıyı topları gemiyi vurabilir, limanda onarılır",
-  "Güncelleme bildirimi: yeni sürüm bulununca dınnn sesi, üstten kayan uyarı, titreşim ve (izin varsa) sistem bildirimi; kontrol 5 dakikada bir",
-  "NATO, AB ve Varşova Paktı (v106) devam ediyor"
+  "Gemiye Oto saldırı: savaştığın en yakın kıyı ülkesine kendi gider ve bombalar, hedef bitince sıradakine geçer, canı azalınca limana dönüp onarılır ve devam eder",
+  "Güncelleme bildirimi testi: bu sürüm gelince dınnn sesi ve üstten uyarı çıkmalı",
+  "Gemi artık limanın tam üstünde doğuyor"
  ]
 }
