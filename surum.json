@@ -1,10 +1,9 @@
 {
- "surum": 108,
+ "surum": 109,
  "dosya": "ulke-savasi.html",
  "boyut": 3789136,
  "notlar": [
-  "Gemiye Oto saldırı: savaştığın en yakın kıyı ülkesine kendi gider ve bombalar, hedef bitince sıradakine geçer, canı azalınca limana dönüp onarılır ve devam eder",
-  "Güncelleme bildirimi testi: bu sürüm gelince dınnn sesi ve üstten uyarı çıkmalı",
-  "Gemi artık limanın tam üstünde doğuyor"
+  "Gemi rotası: Antalya'dan çıkan gemi Karadeniz'deki ülkelere Çanakkale → Marmara → İstanbul Boğazı yolundan kendisi gider",
+  "Gidecek yer yoksa gemi \"Gidecek yeri yok!\" der (hedefe deniz yolu yoksa ya da oto saldırıda savaşılan ülke yoksa)"
  ]
 }
