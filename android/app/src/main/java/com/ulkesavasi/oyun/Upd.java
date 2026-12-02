@@ -112,7 +112,10 @@ final class Upd {
     }
 
     /** Yeni sürüm varsa indirir, bildirim atar. Yeni sürüm bulunup indirildiyse true döner. */
-    static synchronized boolean check(Context c) {
+    static boolean check(Context c) { return check(c, false); }
+
+    /** quiet=true: uygulama açılırken sessizce indirir (bildirim/diyalog yok). */
+    static synchronized boolean check(Context c, boolean quiet) {
         try {
             long t = System.currentTimeMillis();
             JSONObject o = new JSONObject(new String(get(BASE + "surum.json?t=" + t), "UTF-8"));
@@ -128,9 +131,11 @@ final class Upd {
             sp(c).edit().putInt("ver", rv).apply();
             if (sp(c).getInt("notified", 0) < rv) {
                 sp(c).edit().putInt("notified", rv).apply();
-                JSONArray n = o.optJSONArray("notlar");
-                notifyUpdate(c, rv, n != null && n.length() > 0 ? n.optString(0, "") : "");
-                MainActivity.updateReady(rv);
+                if (!quiet) {
+                    JSONArray n = o.optJSONArray("notlar");
+                    notifyUpdate(c, rv, n != null && n.length() > 0 ? n.optString(0, "") : "");
+                    MainActivity.updateReady(rv);
+                }
             }
             return true;
         } catch (Exception e) {

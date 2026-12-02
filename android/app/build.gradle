@@ -1,5 +1,8 @@
 plugins { id 'com.android.application' }
 
+// Firebase dosyası (google-services.json) varsa Google push açılır, yoksa uygulama onsuz derlenir
+if (file('google-services.json').exists()) { apply plugin: 'com.google.gms.google-services' }
+
 android {
     namespace 'com.ulkesavasi.oyun'
     compileSdk 34
@@ -7,8 +10,8 @@ android {
         applicationId 'com.ulkesavasi.oyun'
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '1.3'
     }
     signingConfigs {
         ulke {
@@ -41,6 +44,8 @@ android {
 dependencies {
     implementation 'androidx.webkit:webkit:1.11.0'
     implementation 'androidx.work:work-runtime:2.9.1'
+    implementation platform('com.google.firebase:firebase-bom:33.5.1')
+    implementation 'com.google.firebase:firebase-messaging'
 }
 
 // Oyun dosyası (kök dizindeki ulke-savasi.html + surum.json) APK'nın içine konur

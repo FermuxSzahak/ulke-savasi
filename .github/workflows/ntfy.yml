@@ -6,6 +6,8 @@ on:
 jobs:
   ntfy:
     runs-on: ubuntu-latest
+    env:
+      FCM_KEY: ${{ secrets.FCM_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Telefonlara anında haber ver (ntfy)
@@ -16,3 +18,8 @@ jobs:
             curl -sf -d "{\"surum\":$V}" https://ntfy.sh/ulke-savasi-guncelleme-w3p8v5n1 && break
             sleep 10
           done
+      - name: Telefonlara Google push ile haber ver (FCM)
+        if: ${{ env.FCM_KEY != '' }}
+        run: |
+          pip install -q google-auth requests
+          python3 .github/scripts/fcm.py

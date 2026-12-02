@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        wv.loadUrl(URL);
+        startPage();
 
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
@@ -108,8 +108,35 @@ public class MainActivity extends Activity {
         PeriodicWorkRequest w = new PeriodicWorkRequest.Builder(UpdateWorker.class, 15, TimeUnit.MINUTES).setConstraints(c).build();
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("ulkeGuncelleme", ExistingPeriodicWorkPolicy.KEEP, w);
         startListener();
+        subscribePush();
         getWindow().getDecorView().postDelayed(new Runnable() { public void run() { askBattery(); } }, 5000);
         immersive();
+    }
+
+    private boolean pageLoaded = false;
+
+    /** Açılışta önce yeni sürüme hızlıca bakar (en fazla 3 sn), sonra oyunu en güncel haliyle açar. */
+    private void loadPageOnce() {
+        if (pageLoaded) return;
+        pageLoaded = true;
+        loadedVer = Upd.activeVer(this);
+        wv.loadUrl(URL);
+    }
+
+    private void startPage() {
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { public void run() { loadPageOnce(); } }, 3000);
+        new Thread(new Runnable() {
+            public void run() {
+                try { Upd.check(getApplicationContext(), true); } catch (Throwable e) { }
+                runOnUiThread(new Runnable() { public void run() { loadPageOnce(); } });
+            }
+        }).start();
+    }
+
+    private void subscribePush() {
+        try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("guncelleme");
+        } catch (Throwable e) { /* Firebase dosyası yoksa sessizce geç */ }
     }
 
     private void startListener() {
