@@ -1,10 +1,10 @@
 {
- "surum": 113,
+ "surum": 114,
  "dosya": "ulke-savasi.html",
  "boyut": 3789136,
  "notlar": [
-  "Mega Kamikaze: her uçak düştüğü yerde patlama efekti ve ayrı hesaplanan patlama sesi",
-  "Güncelleme adresi hep hazır ve kayıtlı",
-  "Android: oyun içi çift güncelleme bildirimi kaldırıldı"
+  "Çok oyunculu: bir oyuncuya saldırınca savaş ilanı (borazan + savaş sebebi) çıkar",
+  "Çok oyunculu: savaşta savaş müziği çalar, 45 sn ateş yoksa savaş biter",
+  "Müttefikler arasında savaş ilanı çıkmaz"
  ]
 }
