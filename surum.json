@@ -1,8 +1,10 @@
 {
- "surum": 112,
+ "surum": 113,
  "dosya": "ulke-savasi.html",
  "boyut": 3789136,
  "notlar": [
-  "Test güncellemesi: oyunda değişiklik yok, anında bildirim denemesi"
+  "Mega Kamikaze: her uçak düştüğü yerde patlama efekti ve ayrı hesaplanan patlama sesi",
+  "Güncelleme adresi hep hazır ve kayıtlı",
+  "Android: oyun içi çift güncelleme bildirimi kaldırıldı"
  ]
 }
