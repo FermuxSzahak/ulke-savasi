@@ -28,6 +28,8 @@ public class UpdateService extends Service {
     private volatile boolean run = false;
     private Thread th;
     private volatile HttpURLConnection conn;
+    private Thread fth;
+    private volatile HttpURLConnection fconn;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -38,6 +40,13 @@ public class UpdateService extends Service {
             run = true;
             th = new Thread(new Runnable() { public void run() { loop(); } }, "ulkeDinle");
             th.start();
+        }
+        if (fth == null || !fth.isAlive()) {
+            fth = new Thread(new Runnable() { public void run() { friendLoop(); } }, "ulkeArkadas");
+            fth.start();
+        } else {
+            // kutu adı değişmiş olabilir: bağlantıyı kes, döngü yeni adla yeniden bağlansın
+            try { if (fconn != null) fconn.disconnect(); } catch (Exception e) { }
         }
         return START_STICKY;
     }
@@ -120,10 +129,109 @@ public class UpdateService extends Service {
         }
     }
 
+    /** Arkadaşlık isteği, 1v1 ve oda daveti mesajlarını dinler; oyun kapalıyken bildirim atar. */
+    private void friendLoop() {
+        int wait = 3000;
+        while (run) {
+            HttpURLConnection h = null;
+            try {
+                String topic = Upd.sp(this).getString("frTopic", "");
+                if (topic.length() == 0) { Thread.sleep(15000); continue; }
+                long since = Upd.sp(this).getLong("frSince", 0);
+                String url = "https://ntfy.sh/" + topic + "/json?since=" + (since > 0 ? String.valueOf(since) : "latest");
+                h = (HttpURLConnection) new URL(url).openConnection();
+                fconn = h;
+                h.setConnectTimeout(15000);
+                h.setReadTimeout(130000);
+                h.setUseCaches(false);
+                if (h.getResponseCode() != 200) throw new Exception("HTTP " + h.getResponseCode());
+                wait = 3000;
+                BufferedReader r = new BufferedReader(new InputStreamReader(h.getInputStream(), "UTF-8"));
+                String ln;
+                while (run && (ln = r.readLine()) != null) {
+                    if (ln.isEmpty()) continue;
+                    try {
+                        JSONObject j = new JSONObject(ln);
+                        if (!"message".equals(j.optString("event"))) continue;
+                        long tm = j.optLong("time", 0);
+                        if (tm > 0) Upd.sp(this).edit().putLong("frSince", tm + 1).apply();
+                        friendMsg(j.optString("message"), tm);
+                    } catch (Exception e) { /* bozuk satırı atla */ }
+                }
+            } catch (InterruptedException e) {
+                break;
+            } catch (Exception e) {
+                // bağlantı koptu / ağ yok: bekleyip tekrar bağlan
+            } finally {
+                if (h != null) h.disconnect();
+                fconn = null;
+            }
+            if (!run) break;
+            try { Thread.sleep(wait); } catch (InterruptedException e) { break; }
+            wait = Math.min(wait * 2, 60000);
+        }
+    }
+
+    private void friendMsg(String msg, long tm) {
+        try {
+            JSONObject m = new JSONObject(msg);
+            String t = m.optString("t");
+            String n = m.optString("n", "Biri");
+            if (n.length() > 20) n = n.substring(0, 20);
+            String u = m.optString("u", "");
+            long age = System.currentTimeMillis() / 1000 - tm;
+            boolean friend = u.length() > 0 && ("," + Upd.sp(this).getString("frUids", "") + ",").contains("," + u + ",");
+            String title;
+            String text;
+            if ("req".equals(t)) {
+                title = "👥 Arkadaşlık isteği";
+                text = n + " sana arkadaşlık isteği gönderdi";
+            } else if ("acc".equals(t)) {
+                title = "✅ İstek kabul edildi";
+                text = n + " arkadaşlık isteğini kabul etti";
+            } else if ("duel".equals(t) && friend && age < 180) {
+                title = "⚔️ 1v1 isteği";
+                text = n + " seninle 1v1 oynamak istiyor";
+            } else if ("inv".equals(t) && friend && age < 150) {
+                title = "📨 Oda daveti";
+                text = n + " seni \"" + m.optString("r", "") + "\" odasına çağırıyor";
+            } else {
+                return;
+            }
+            if (MainActivity.isFg()) return; // oyun açıkken oyun içi kutu gösterir
+            notifyFriend(title, text);
+        } catch (Exception e) { /* geçersiz mesaj */ }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void notifyFriend(String title, String text) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        String ch = "ulke_arkadas";
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(ch) == null) {
+            NotificationChannel c = new NotificationChannel(ch, "Arkadaş istekleri ve davetler", NotificationManager.IMPORTANCE_HIGH);
+            c.setDescription("Arkadaşlık istekleri, 1v1 istekleri ve oda davetleri");
+            nm.createNotificationChannel(c);
+        }
+        PendingIntent pi = PendingIntent.getActivity(this, 2,
+                new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, ch) : new Notification.Builder(this);
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
+                .setContentIntent(pi).setAutoCancel(true);
+        if (Build.VERSION.SDK_INT < 26) {
+            b.setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH);
+        }
+        try {
+            nm.notify(2000 + (int) (System.currentTimeMillis() % 100000), b.build());
+        } catch (SecurityException e) { /* bildirim izni yok */ }
+    }
+
     @Override
     public void onDestroy() {
         run = false;
         try { if (conn != null) conn.disconnect(); } catch (Exception e) { }
+        try { if (fconn != null) fconn.disconnect(); } catch (Exception e) { }
+        if (fth != null) fth.interrupt();
         if (th != null) th.interrupt();
         super.onDestroy();
     }

@@ -81,6 +81,19 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         wv.addJavascriptInterface(new Object() {
             @JavascriptInterface public void exit() { runOnUiThread(new Runnable() { public void run() { finish(); } }); }
+            /** Oyun arkadaş kutusunun adını ve arkadaş numaralarını verir; servis uygulama kapalıyken dinler. */
+            @JavascriptInterface public void friendSync(String topic, String uids) {
+                try {
+                    String t = topic == null ? "" : topic.replaceAll("[^A-Za-z0-9_-]", "");
+                    String u = uids == null ? "" : uids.replaceAll("[^a-z0-9,]", "");
+                    android.content.SharedPreferences sp = Upd.sp(MainActivity.this);
+                    boolean changed = !t.equals(sp.getString("frTopic", ""));
+                    android.content.SharedPreferences.Editor ed = sp.edit().putString("frTopic", t).putString("frUids", u);
+                    if (changed) ed.putLong("frSince", System.currentTimeMillis() / 1000);
+                    ed.apply();
+                    if (changed) startListener();
+                } catch (Exception e) { }
+            }
         }, "UlkeApp");
         wv.setWebChromeClient(new WebChromeClient() {
             @Override public void onCloseWindow(WebView w) { finish(); }
@@ -200,6 +213,8 @@ public class MainActivity extends Activity {
         // oyun geri tuşunu kendi "çıkmak istiyor musun" penceresiyle karşılar
         if (wv != null && wv.canGoBack()) wv.goBack(); else finish();
     }
+
+    static boolean isFg() { return fg; }
 
     @Override protected void onResume() { super.onResume(); fg = true; wv.onResume(); immersive(); }
     @Override protected void onPause() { fg = false; wv.onPause(); super.onPause(); }
