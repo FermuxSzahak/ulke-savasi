@@ -1,10 +1,10 @@
 {
- "surum": 115,
+ "surum": 116,
  "dosya": "ulke-savasi.html",
- "boyut": 4726006,
+ "boyut": 5560114,
  "notlar": [
-  "Savaş ilanında yeni borazan sesi (baştaki did/di bipleri temizlendi)",
-  "Savaş müziği rastgele: ana müzik veya Trench Warfare",
-  "Üstte sağdan sola akan haber şeridi (savaş ilanı, barış koşulları, teslim, sömürge, nükleer)"
+  "Savaş yokken Calm Waves müziği çalar (savaşta kısılır, savaş bitince döner)",
+  "Sömürge çizgileri onarım sırasında şeffaflaşmıyor, onarım kasması giderildi",
+  "Performans: harita zemini kaydırma/yakınlaştırmada her karede yeniden çizilmiyor"
  ]
 }
