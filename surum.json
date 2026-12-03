@@ -1,10 +1,10 @@
 {
- "surum": 116,
+ "surum": 117,
  "dosya": "ulke-savasi.html",
- "boyut": 5560114,
+ "boyut": 5562682,
  "notlar": [
-  "Savaş yokken Calm Waves müziği çalar (savaşta kısılır, savaş bitince döner)",
-  "Sömürge çizgileri onarım sırasında şeffaflaşmıyor, onarım kasması giderildi",
-  "Performans: harita zemini kaydırma/yakınlaştırmada her karede yeniden çizilmiyor"
+  "Yeni barış: 'Sen ne vereceksin?' paneli, paranın %75'inden %0'ına teklif + 'kukla ol' kutusu",
+  "Kabul etme ülkeye, güç dengesine ve savaşın gidişine göre değişir",
+  "Zorla barış: teslim olan ülkeden önce %0-%75 para al, sonra sömürge/koloni seç"
  ]
 }
